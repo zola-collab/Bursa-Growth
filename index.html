@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BursaGrowth 2X | Perancang & Penjejak Portfolio KLCI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for sleek fintech look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen pb-16">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg" class="text-sm font-medium">Data disimpan</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl font-extrabold tracking-tight text-white">BursaGrowth <span class="text-emerald-400">2X</span></h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              KLCI 50 • AI • MEP • Solar
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Perancang Strategi & Penjejak Portfolio Pertumbuhan Bursa Malaysia</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button onclick="simulateSampleHoldings()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          Simulasi Contoh Pegangan
+        </button>
+        <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/30 transition cursor-pointer">
+          Reset Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- Section 1: Hero Summary & Parameters -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        
+        <!-- Editable Strategy Inputs -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Parameter Matlamat</h2>
+            <span class="text-xs text-slate-400">Auto-simpan aktif</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 focus-within:border-emerald-500/50 transition">
+              <label for="input-capital" class="block text-[11px] font-medium text-slate-400 mb-1">Modal Permulaan (RM)</label>
+              <input type="number" id="input-capital" value="50000" min="1000" step="1000"
+                class="w-full bg-transparent text-base font-bold text-white focus:outline-none" oninput="updateGoalParams()" />
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 focus-within:border-emerald-500/50 transition">
+              <label for="input-target" class="block text-[11px] font-medium text-slate-400 mb-1">Sasaran Akhir (RM)</label>
+              <input type="number" id="input-target" value="100000" min="1000" step="1000"
+                class="w-full bg-transparent text-base font-bold text-emerald-400 focus:outline-none" oninput="updateGoalParams()" />
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 focus-within:border-emerald-500/50 transition">
+              <label for="input-years" class="block text-[11px] font-medium text-slate-400 mb-1">Tempoh (Tahun)</label>
+              <input type="number" id="input-years" value="2" min="0.5" max="20" step="0.5"
+                class="w-full bg-transparent text-base font-bold text-white focus:outline-none" oninput="updateGoalParams()" />
+            </div>
+          </div>
+
+          <!-- Progress Bar towards Target -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex justify-between items-end">
+              <div>
+                <span class="text-xs text-slate-400 block">Kemajuan Ke Sasaran</span>
+                <span id="progress-label" class="text-sm font-bold text-white">RM 50,000 / RM 100,000</span>
+              </div>
+              <span id="progress-pct" class="text-lg font-extrabold text-emerald-400">50.0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 rounded-full transition-all duration-500" style="width: 50%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 pt-0.5">
+              <span>Modal Dilabur: <strong id="summary-invested" class="text-slate-200">RM 0</strong></span>
+              <span>Baki Sasaran: <strong id="summary-remaining-target" class="text-slate-200">RM 50,000</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Real-Time KPI Cards -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-2 gap-3.5">
+          <!-- KPI 1: Nilai Portfolio Semasa -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Nilai Portfolio Semasa</span>
+              <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <div id="kpi-total-value" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">RM 50,000.00</div>
+              <p class="text-[11px] text-slate-400 mt-1">Nilai Saham + Baki Tunai</p>
+            </div>
+          </div>
+
+          <!-- KPI 2: Jumlah Untung / Rugi -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Untung / Rugi Semasa</span>
+              <span id="kpi-pnl-icon" class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <div id="kpi-pnl-rm" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tracking-tight">+RM 0.00</div>
+              <p id="kpi-pnl-pct" class="text-[11px] font-semibold text-emerald-400/90 mt-1">0.00% atas modal dilabur</p>
+            </div>
+          </div>
+
+          <!-- KPI 3: Perlu CAGR (%) -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Perlu CAGR Tahunan</span>
+              <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <div id="kpi-cagr" class="text-xl sm:text-2xl font-extrabold text-amber-400 tracking-tight">41.42%</div>
+              <p id="kpi-total-return-req" class="text-[11px] text-slate-400 mt-1">Kenaikan keseluruhan +100.0%</p>
+            </div>
+          </div>
+
+          <!-- KPI 4: Baki Tunai Belum Dilabur -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-400">Baki Tunai Belum Dilabur</span>
+              <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <div id="kpi-cash" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">RM 50,000.00</div>
+              <p id="kpi-cash-pct" class="text-[11px] text-slate-400 mt-1">100.0% tunai sedia untuk masuk</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 2: Sector Allocation & AI Advisor Split -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Sector Allocation Card -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Agihan Strategik Sektor</h2>
+              <p class="text-xs text-slate-400">Pecahan automatik berdasarkan Modal Permulaan</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">3 Tema Utama</span>
+          </div>
+
+          <!-- Segmented Visual Bar -->
+          <div class="w-full h-4 rounded-full overflow-hidden flex gap-1 bg-slate-950 p-0.5 mb-5">
+            <div class="bg-blue-500 h-full rounded-l-full transition-all duration-300" style="width: 40%" title="AI & Semikonduktor (40%)"></div>
+            <div class="bg-emerald-500 h-full transition-all duration-300" style="width: 35%" title="MEP & Pusat Data (35%)"></div>
+            <div class="bg-amber-400 h-full rounded-r-full transition-all duration-300" style="width: 25%" title="Solar & Tenaga Boleh Baharu (25%)"></div>
+          </div>
+
+          <!-- Sector Breakdown List -->
+          <div class="space-y-3">
+            <!-- Sector 1 -->
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-blue-500 shrink-0"></span>
+                <div>
+                  <div class="text-sm font-bold text-white">AI & Semikonduktor <span class="text-xs font-normal text-blue-400">(KLCI 50)</span></div>
+                  <div class="text-xs text-slate-400">FRONTKN (20%) • VITROX (20%)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div id="sector-ai-rm" class="text-sm font-extrabold text-white">RM 20,000</div>
+                <div class="text-xs font-semibold text-blue-400">40%</div>
+              </div>
+            </div>
+
+            <!-- Sector 2 -->
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <div>
+                  <div class="text-sm font-bold text-white">MEP & Infrastruktur Pusat Data</div>
+                  <div class="text-xs text-slate-400">MNHLDG (20%) • CHB (15%)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div id="sector-mep-rm" class="text-sm font-extrabold text-white">RM 17,500</div>
+                <div class="text-xs font-semibold text-emerald-400">35%</div>
+              </div>
+            </div>
+
+            <!-- Sector 3 -->
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0"></span>
+                <div>
+                  <div class="text-sm font-bold text-white">Solar & Tenaga Boleh Baharu</div>
+                  <div class="text-xs text-slate-400">PEKAT (25%)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div id="sector-solar-rm" class="text-sm font-extrabold text-white">RM 12,500</div>
+                <div class="text-xs font-semibold text-amber-400">25%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Built-in AI Strategy Advisor Panel -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-white">Semak Strategi (AI Advisor)</h2>
+                <p class="text-xs text-slate-400">Diagnostik masa nyata pegangan & unjuran sasaran 2X</p>
+              </div>
+            </div>
+
+            <button onclick="runAiAdvisor()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer shrink-0">
+              Analisis Portfolio
+            </button>
+          </div>
+
+          <!-- Advisor Output Box -->
+          <div id="advisor-output" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs leading-relaxed text-slate-300 max-h-[235px] overflow-y-auto">
+            <!-- Populated dynamically on load & button click -->
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Unjuran penuh jika semua kaunter capai Target Jual:</span>
+          <span id="projected-max-value" class="font-bold text-emerald-400 text-xs">RM 89,250</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Section 3: Interactive Stock Cards & Portfolio Tracker -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Senarai Kaunter Pilihan & Penjejak Pegangan</h2>
+          <p class="text-xs text-slate-400">Ubah <span class="text-slate-200 font-medium">Harga Semasa</span> untuk simulasi pasaran, atau masukkan <span class="text-emerald-400 font-medium">Harga Beli & Lot</span> sebenar anda (1 Lot = 100 unit).</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Zon Beli</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Target Jual</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Cut Loss</span>
+        </div>
+      </div>
+
+      <!-- Grid of 5 Stock Cards -->
+      <div id="stocks-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Cards rendered via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirmation Modal for Reset (No window.confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Reset Semua Data?</h3>
+          <p class="text-xs text-slate-400">Tindakan ini akan memadam semua rekod pegangan & mengembalikan harga asal.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          Batal
+        </button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Strategy Configuration & 5 Recommended Bursa Counters
+    const STORAGE_KEY = 'bursagrowth_2x_v1';
+
+    const DEFAULT_STATE = {
+      capital: 50000,
+      target: 100000,
+      years: 2,
+      stocks: [
+        {
+          id: 'frontkn',
+          symbol: 'FRONTKN',
+          code: '0128',
+          name: 'Frontken Corporation Bhd',
+          sector: 'AI & Semikonduktor',
+          sectorBadgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+          weight: 0.20,
+          currentPrice: 4.44,
+          buyLow: 4.10,
+          buyHigh: 4.45,
+          targetSell: 7.15,
+          cutLoss: 3.65,
+          userBuyPrice: 0,
+          userLots: 0,
+          showTranche: false
+        },
+        {
+          id: 'vitrox',
+          symbol: 'VITROX',
+          code: '0097',
+          name: 'ViTrox Corporation Bhd',
+          sector: 'AI & Semikonduktor',
+          sectorBadgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+          weight: 0.20,
+          currentPrice: 9.40,
+          buyLow: 8.80,
+          buyHigh: 9.45,
+          targetSell: 15.25,
+          cutLoss: 7.80,
+          userBuyPrice: 0,
+          userLots: 0,
+          showTranche: false
+        },
+        {
+          id: 'mnhldg',
+          symbol: 'MNHLDG',
+          code: '0245',
+          name: 'MN Holdings Bhd',
+          sector: 'MEP & Pusat Data',
+          sectorBadgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+          weight: 0.20,
+          currentPrice: 2.43,
+          buyLow: 2.25,
+          buyHigh: 2.45,
+          targetSell: 4.55,
+          cutLoss: 1.95,
+          userBuyPrice: 0,
+          userLots: 0,
+          showTranche: false
+        },
+        {
+          id: 'chb',
+          symbol: 'CHB',
+          code: '0291',
+          name: 'Critical Holdings Bhd',
+          sector: 'MEP & Pusat Data',
+          sectorBadgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+          weight: 0.15,
+          currentPrice: 1.99,
+          buyLow: 1.85,
+          buyHigh: 2.02,
+          targetSell: 3.60,
+          cutLoss: 1.60,
+          userBuyPrice: 0,
+          userLots: 0,
+          showTranche: false
+        },
+        {
+          id: 'pekat',
+          symbol: 'PEKAT',
+          code: '0233',
+          name: 'Pekat Group Bhd',
+          sector: 'Solar & RE',
+          sectorBadgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+          weight: 0.25,
+          currentPrice: 2.05,
+          buyLow: 1.85,
+          buyHigh: 2.05,
+          targetSell: 3.65,
+          cutLoss: 1.60,
+          userBuyPrice: 0,
+          userLots: 0,
+          showTranche: false
+        }
+      ]
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Merge safely in case structure updates
+          return {
+            capital: Number(parsed.capital) || DEFAULT_STATE.capital,
+            target: Number(parsed.target) || DEFAULT_STATE.target,
+            years: Number(parsed.years) || DEFAULT_STATE.years,
+            stocks: DEFAULT_STATE.stocks.map(defStock => {
+              const found = (parsed.stocks || []).find(s => s.id === defStock.id);
+              return found ? { ...defStock, ...found } : defStock;
+            })
+          };
+        }
+      } catch (e) {
+        console.error('Gagal memuatkan localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState(notify = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (notify) showToast('Perubahan disimpan secara automatik');
+      } catch (e) {
+        console.error('Gagal menyimpan ke localStorage:', e);
+      }
+    }
+
+    // Formatters
+    function formatRM(num, decimals = 2) {
+      const val = Number(num) || 0;
+      return 'RM ' + val.toLocaleString('en-MY', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatSignedRM(num) {
+      const val = Number(num) || 0;
+      const prefix = val >= 0 ? '+' : '-';
+      return prefix + 'RM ' + Math.abs(val).toLocaleString('en-MY', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message, isWarning = false) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      
+      msgEl.textContent = message;
+      iconEl.className = `w-2.5 h-2.5 rounded-full ${isWarning ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Determine Stock Price Status Badge
+    function getStockStatus(stock) {
+      const p = Number(stock.currentPrice) || 0;
+      if (p <= stock.cutLoss) {
+        return {
+          label: 'Amaran Cut Loss!',
+          badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+          dotClass: 'bg-rose-500 animate-pulse'
+        };
+      }
+      if (p >= stock.targetSell) {
+        return {
+          label: 'Capai Target Jual!',
+          badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+          dotClass: 'bg-cyan-400 animate-pulse'
+        };
+      }
+      if (p >= stock.buyLow && p <= stock.buyHigh) {
+        return {
+          label: 'Dalam Zon Beli',
+          badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+          dotClass: 'bg-emerald-400'
+        };
+      }
+      if (p < stock.buyLow) {
+        return {
+          label: 'Diskaun Bawah Zon',
+          badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+          dotClass: 'bg-teal-400'
+        };
+      }
+      return {
+        label: 'Pantau / Pegang',
+        badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+        dotClass: 'bg-amber-400'
+      };
+    }
+
+    // Update Top Parameters
+    function updateGoalParams() {
+      const cap = Math.max(0, Number(document.getElementById('input-capital').value) || 0);
+      const tgt = Math.max(0, Number(document.getElementById('input-target').value) || 0);
+      const yrs = Math.max(0.1, Number(document.getElementById('input-years').value) || 1);
+
+      appState.capital = cap;
+      appState.target = tgt;
+      appState.years = yrs;
+
+      saveState(false);
+      recalculateAll();
+      renderStockCards();
+    }
+
+    // Update Individual Stock Field
+    function updateStockField(stockId, field, value) {
+      const stock = appState.stocks.find(s => s.id === stockId);
+      if (!stock) return;
+
+      const numVal = Math.max(0, Number(value) || 0);
+      stock[field] = numVal;
+
+      // Auto-fill userBuyPrice with currentPrice if user enters lots for the first time and buyPrice is 0
+      if (field === 'userLots' && numVal > 0 && stock.userBuyPrice === 0) {
+        stock.userBuyPrice = stock.currentPrice;
+        const buyInput = document.getElementById(`buy-price-${stock.id}`);
+        if (buyInput) buyInput.value = stock.currentPrice;
+      }
+
+      saveState(false);
+      recalculateAll();
+      updateSingleCardMetrics(stock);
+    }
+
+    // Toggle 2-Tranche Calculator Drawer inside a Card
+    function toggleTranche(stockId) {
+      const stock = appState.stocks.find(s => s.id === stockId);
+      if (!stock) return;
+      stock.showTranche = !stock.showTranche;
+      saveState(false);
+      renderStockCards();
+    }
+
+    // Quick Fill 1st Tranche Buy Helper
+    function applyTranche1(stockId) {
+      const stock = appState.stocks.find(s => s.id === stockId);
+      if (!stock) return;
+      const allocRM = appState.capital * stock.weight;
+      const tranche1RM = allocRM * 0.5;
+      const price = stock.currentPrice > 0 ? stock.currentPrice : stock.buyHigh;
+      const lots = Math.floor(tranche1RM / (price * 100));
+
+      stock.userBuyPrice = price;
+      stock.userLots = lots;
+      saveState(true);
+      recalculateAll();
+      renderStockCards();
+      showToast(`Tranche 1 (${lots} lot ${stock.symbol}) dimasukkan!`);
+    }
+
+    // Recalculate Dashboard KPIs & Sector Allocations
+    function recalculateAll() {
+      const capital = appState.capital;
+      const target = appState.target;
+      const years = appState.years;
+
+      // 1. Sector Allocations
+      document.getElementById('sector-ai-rm').textContent = formatRM(capital * 0.40, 0);
+      document.getElementById('sector-mep-rm').textContent = formatRM(capital * 0.35, 0);
+      document.getElementById('sector-solar-rm').textContent = formatRM(capital * 0.25, 0);
+
+      // 2. Portfolio Holdings Math
+      let totalInvestedCost = 0;
+      let totalHoldingsCurrentValue = 0;
+      let projectedFullTargetValue = 0;
+
+      appState.stocks.forEach(s => {
+        const units = s.userLots * 100;
+        const cost = units * s.userBuyPrice;
+        const currVal = units * s.currentPrice;
+
+        totalInvestedCost += cost;
+        totalHoldingsCurrentValue += currVal;
+
+        // Projected full portfolio value if full recommended allocation bought at current price & hits Target Sell
+        const recAlloc = capital * s.weight;
+        const entryRef = s.userLots > 0 && s.userBuyPrice > 0 ? s.userBuyPrice : s.currentPrice;
+        const projectedMultiplier = entryRef > 0 ? (s.targetSell / entryRef) : 1;
+        projectedFullTargetValue += recAlloc * projectedMultiplier;
+      });
+
+      const uninvestedCash = capital - totalInvestedCost;
+      const totalPortfolioValue = totalHoldingsCurrentValue + uninvestedCash;
+      const totalPnLRM = totalHoldingsCurrentValue - totalInvestedCost;
+      const totalPnLPct = totalInvestedCost > 0 ? (totalPnLRM / totalInvestedCost) * 100 : 0;
+
+      // 3. CAGR Calculation
+      let reqCagr = 0;
+      let reqTotalPct = 0;
+      if (capital > 0 && target > 0 && years > 0) {
+        reqCagr = (Math.pow(target / capital, 1 / years) - 1) * 100;
+        reqTotalPct = ((target - capital) / capital) * 100;
+      }
+
+      // 4. Progress Bar towards Target
+      const progressPct = target > 0 ? Math.min(100, Math.max(0, (totalPortfolioValue / target) * 100)) : 0;
+      const remainingToTarget = Math.max(0, target - totalPortfolioValue);
+
+      document.getElementById('progress-label').textContent = `${formatRM(totalPortfolioValue, 0)} / ${formatRM(target, 0)}`;
+      document.getElementById('progress-pct').textContent = `${progressPct.toFixed(1)}%`;
+      document.getElementById('progress-bar').style.width = `${progressPct}%`;
+      document.getElementById('summary-invested').textContent = formatRM(totalInvestedCost, 0);
+      document.getElementById('summary-remaining-target').textContent = formatRM(remainingToTarget, 0);
+
+      // 5. Update KPI Cards
+      document.getElementById('kpi-total-value').textContent = formatRM(totalPortfolioValue);
+      
+      const pnlRmEl = document.getElementById('kpi-pnl-rm');
+      const pnlPctEl = document.getElementById('kpi-pnl-pct');
+      const pnlIconEl = document.getElementById('kpi-pnl-icon');
+
+      pnlRmEl.textContent = formatSignedRM(totalPnLRM);
+      if (totalPnLRM >= 0) {
+        pnlRmEl.className = 'text-xl sm:text-2xl font-extrabold text-emerald-400 tracking-tight';
+        pnlPctEl.className = 'text-[11px] font-semibold text-emerald-400/90 mt-1';
+        pnlIconEl.className = 'p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400';
+      } else {
+        pnlRmEl.className = 'text-xl sm:text-2xl font-extrabold text-rose-400 tracking-tight';
+        pnlPctEl.className = 'text-[11px] font-semibold text-rose-400/90 mt-1';
+        pnlIconEl.className = 'p-1.5 rounded-lg bg-rose-500/10 text-rose-400';
+      }
+      pnlPctEl.textContent = `${totalPnLPct >= 0 ? '+' : ''}${totalPnLPct.toFixed(2)}% atas modal dilabur`;
+
+      document.getElementById('kpi-cagr').textContent = `${reqCagr.toFixed(2)}%`;
+      document.getElementById('kpi-total-return-req').textContent = `Kenaikan keseluruhan ${reqTotalPct >= 0 ? '+' : ''}${reqTotalPct.toFixed(1)}%`;
+
+      const cashEl = document.getElementById('kpi-cash');
+      const cashPct = capital > 0 ? (uninvestedCash / capital) * 100 : 0;
+      cashEl.textContent = formatRM(uninvestedCash);
+      cashEl.className = uninvestedCash < 0 
+        ? 'text-xl sm:text-2xl font-extrabold text-rose-400 tracking-tight' 
+        : 'text-xl sm:text-2xl font-extrabold text-white tracking-tight';
+      document.getElementById('kpi-cash-pct').textContent = uninvestedCash < 0
+        ? 'Melebihi modal permulaan!'
+        : `${cashPct.toFixed(1)}% tunai sedia untuk masuk`;
+
+      document.getElementById('projected-max-value').textContent = formatRM(projectedFullTargetValue, 0);
+
+      // Refresh AI Advisor diagnostics automatically
+      runAiAdvisor(false);
+    }
+
+    // Update only calculated fields inside a single card (avoids losing input focus while typing)
+    function updateSingleCardMetrics(stock) {
+      const status = getStockStatus(stock);
+      const statusEl = document.getElementById(`status-badge-${stock.id}`);
+      if (statusEl) {
+        statusEl.className = `inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${status.badgeClass}`;
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${status.dotClass}"></span>${status.label}`;
+      }
+
+      const units = stock.userLots * 100;
+      const invested = units * stock.userBuyPrice;
+      const currentVal = units * stock.currentPrice;
+      const pnlRM = currentVal - invested;
+      const pnlPct = invested > 0 ? (pnlRM / invested) * 100 : 0;
+
+      // Potential upside to Target Sell
+      const refPrice = stock.userLots > 0 && stock.userBuyPrice > 0 ? stock.userBuyPrice : stock.currentPrice;
+      const potentialUpsidePct = refPrice > 0 ? ((stock.targetSell - refPrice) / refPrice) * 100 : 0;
+      const potentialProfitRM = stock.userLots > 0
+        ? (units * stock.targetSell) - invested
+        : (appState.capital * stock.weight) * (potentialUpsidePct / 100);
+
+      const investedEl = document.getElementById(`card-invested-${stock.id}`);
+      const currValEl = document.getElementById(`card-currval-${stock.id}`);
+      const pnlEl = document.getElementById(`card-pnl-${stock.id}`);
+      const upsideEl = document.getElementById(`card-upside-${stock.id}`);
+
+      if (investedEl) investedEl.textContent = formatRM(invested);
+      if (currValEl) currValEl.textContent = formatRM(currentVal);
+      if (pnlEl) {
+        pnlEl.textContent = `${formatSignedRM(pnlRM)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)`;
+        pnlEl.className = `text-xs font-bold ${pnlRM >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      }
+      if (upsideEl) {
+        upsideEl.textContent = `+${formatRM(Math.max(0, potentialProfitRM), 0)} (+${Math.max(0, potentialUpsidePct).toFixed(1)}%)`;
+      }
+    }
+
+    // Render All 5 Stock Cards
+    function renderStockCards() {
+      const grid = document.getElementById('stocks-grid');
+      grid.innerHTML = appState.stocks.map(stock => {
+        const allocRM = appState.capital * stock.weight;
+        const approxLots = stock.currentPrice > 0 ? Math.floor(allocRM / (stock.currentPrice * 100)) : 0;
+        const status = getStockStatus(stock);
+
+        const units = stock.userLots * 100;
+        const invested = units * stock.userBuyPrice;
+        const currentVal = units * stock.currentPrice;
+        const pnlRM = currentVal - invested;
+        const pnlPct = invested > 0 ? (pnlRM / invested) * 100 : 0;
+
+        const refPrice = stock.userLots > 0 && stock.userBuyPrice > 0 ? stock.userBuyPrice : stock.currentPrice;
+        const potentialUpsidePct = refPrice > 0 ? ((stock.targetSell - refPrice) / refPrice) * 100 : 0;
+        const potentialProfitRM = stock.userLots > 0
+          ? (units * stock.targetSell) - invested
+          : allocRM * (potentialUpsidePct / 100);
+
+        // 2-Tranche calculations
+        const trancheRM = allocRM * 0.5;
+        const t1Lots = stock.currentPrice > 0 ? Math.floor(trancheRM / (stock.currentPrice * 100)) : 0;
+        const t2Lots = stock.buyLow > 0 ? Math.floor(trancheRM / (stock.buyLow * 100)) : 0;
+
+        return `
+          <article class="bg-slate-900/95 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between transition">
+            <div>
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-extrabold text-white tracking-tight">${stock.symbol}</h3>
+                    <span class="text-xs font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${stock.code}</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">${stock.name}</p>
+                </div>
+                <span id="status-badge-${stock.id}" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${status.badgeClass} shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full ${status.dotClass}"></span>
+                  ${status.label}
+                </span>
+              </div>
+
+              <!-- Sector & Allocation Banner -->
+              <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800/80 rounded-xl px-3.5 py-2.5 mb-4">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${stock.sectorBadgeClass}">
+                  ${stock.sector} (${(stock.weight * 100).toFixed(0)}%)
+                </span>
+                <div class="text-right">
+                  <span class="text-xs font-bold text-white">${formatRM(allocRM, 0)}</span>
+                  <span class="text-[11px] text-slate-400 block">~${approxLots} Lot cadangan</span>
+                </div>
+              </div>
+
+              <!-- Key Price Levels Grid -->
+              <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <!-- Editable Current Price -->
+                <div class="bg-slate-950 border border-slate-700/80 focus-within:border-emerald-500 rounded-xl p-2.5">
+                  <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Harga Semasa (RM)</label>
+                  <input type="number" step="0.01" min="0.01" value="${stock.currentPrice.toFixed(2)}"
+                    oninput="updateStockField('${stock.id}', 'currentPrice', this.value)"
+                    class="w-full bg-transparent text-sm font-extrabold text-white focus:outline-none" />
+                </div>
+
+                <!-- Buy Zone -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Zon Beli (Buy)</span>
+                  <span class="text-sm font-bold text-emerald-400">RM ${stock.buyLow.toFixed(2)} – ${stock.buyHigh.toFixed(2)}</span>
+                </div>
+
+                <!-- Target Sell -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Target Jual (2 Thn)</span>
+                  <span class="text-sm font-bold text-cyan-400">RM ${stock.targetSell.toFixed(2)}</span>
+                </div>
+
+                <!-- Cut Loss -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Had Rugi (Cut Loss)</span>
+                  <span class="text-sm font-bold text-rose-400">&lt; RM ${stock.cutLoss.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <!-- User Holdings Input Section -->
+              <div class="bg-slate-850/90 border border-slate-800 rounded-xl p-3.5 space-y-3 mb-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-200">Rekod Pegangan Anda</span>
+                  <button onclick="toggleTranche('${stock.id}')" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    ${stock.showTranche ? 'Tutup 2-Tranche' : 'Kalkulator 2-Tranche'}
+                  </button>
+                </div>
+
+                <!-- Collapsible 2-Tranche Strategy Box -->
+                ${stock.showTranche ? `
+                  <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 space-y-2 text-xs">
+                    <div class="font-semibold text-emerald-400 flex items-center justify-between">
+                      <span>Pelan Belian Berperingkat (50% / 50%)</span>
+                      <button onclick="applyTranche1('${stock.id}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold transition cursor-pointer">
+                        + Isi Tranche 1
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                      <div class="bg-slate-900 p-2 rounded-lg border border-slate-800">
+                        <span class="text-slate-400 block">Tranche 1 (Semasa)</span>
+                        <strong class="text-white">${t1Lots} Lot</strong> <span class="text-slate-400">@ RM ${stock.currentPrice.toFixed(2)}</span>
+                        <span class="block text-emerald-400 font-medium">${formatRM(t1Lots * 100 * stock.currentPrice, 0)}</span>
+                      </div>
+                      <div class="bg-slate-900 p-2 rounded-lg border border-slate-800">
+                        <span class="text-slate-400 block">Tranche 2 (Pullback)</span>
+                        <strong class="text-white">${t2Lots} Lot</strong> <span class="text-slate-400">@ RM ${stock.buyLow.toFixed(2)}</span>
+                        <span class="block text-emerald-400 font-medium">${formatRM(t2Lots * 100 * stock.buyLow, 0)}</span>
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="bg-slate-950 border border-slate-700/80 focus-within:border-emerald-500 rounded-lg px-2.5 py-2">
+                    <label class="block text-[10px] text-slate-400 mb-0.5">Harga Beli Anda (RM)</label>
+                    <input id="buy-price-${stock.id}" type="number" step="0.01" min="0" placeholder="0.00"
+                      value="${stock.userBuyPrice > 0 ? stock.userBuyPrice : ''}"
+                      oninput="updateStockField('${stock.id}', 'userBuyPrice', this.value)"
+                      class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+                  </div>
+
+                  <div class="bg-slate-950 border border-slate-700/80 focus-within:border-emerald-500 rounded-lg px-2.5 py-2">
+                    <label class="block text-[10px] text-slate-400 mb-0.5">Bilangan Lot (x100)</label>
+                    <input id="lots-${stock.id}" type="number" step="1" min="0" placeholder="0"
+                      value="${stock.userLots > 0 ? stock.userLots : ''}"
+                      oninput="updateStockField('${stock.id}', 'userLots', this.value)"
+                      class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+
+                <!-- Holdings Performance Summary -->
+                <div class="pt-1 border-t border-slate-800 space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Modal Dilabur:</span>
+                    <span id="card-invested-${stock.id}" class="font-semibold text-slate-200">${formatRM(invested)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Nilai Pegangan Semasa:</span>
+                    <span id="card-currval-${stock.id}" class="font-semibold text-white">${formatRM(currentVal)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Untung / Rugi:</span>
+                    <span id="card-pnl-${stock.id}" class="font-bold ${pnlRM >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                      ${formatSignedRM(pnlRM)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer: Upside Potential -->
+            <div class="bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-slate-300">Potensi Untung Ke Target:</span>
+              <span id="card-upside-${stock.id}" class="text-xs font-extrabold text-emerald-400">
+                +${formatRM(Math.max(0, potentialProfitRM), 0)} (+${Math.max(0, potentialUpsidePct).toFixed(1)}%)
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Rule-Based Smart Diagnostic AI Advisor
+    function runAiAdvisor(notify = true) {
+      const outputEl = document.getElementById('advisor-output');
+      const insights = [];
+
+      let totalInvested = 0;
+      let targetSellHits = [];
+      let cutLossBreaches = [];
+      let inBuyZone = [];
+      let projectedTargetTotal = 0;
+
+      appState.stocks.forEach(s => {
+        const units = s.userLots * 100;
+        totalInvested += units * s.userBuyPrice;
+
+        if (s.currentPrice >= s.targetSell) {
+          targetSellHits.push(s.symbol);
+        }
+        if (s.currentPrice <= s.cutLoss) {
+          cutLossBreaches.push(s.symbol);
+        }
+        if (s.currentPrice >= s.buyLow && s.currentPrice <= s.buyHigh && s.userLots === 0) {
+          inBuyZone.push(s.symbol);
+        }
+
+        const allocRM = appState.capital * s.weight;
+        const refEntry = s.userLots > 0 && s.userBuyPrice > 0 ? s.userBuyPrice : s.currentPrice;
+        projectedTargetTotal += refEntry > 0 ? allocRM * (s.targetSell / refEntry) : allocRM;
+      });
+
+      const cashLeft = appState.capital - totalInvested;
+      const cashPct = appState.capital > 0 ? (cashLeft / appState.capital) * 100 : 0;
+
+      // 1. Cut Loss Alerts
+      if (cutLossBreaches.length > 0) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300">
+            <strong>Amaran Disiplin Cut Loss:</strong> Kaunter <strong>${cutLossBreaches.join(', ')}</strong> telah menyentuh atau jatuh di bawah paras Cut Loss. Semak laporan suku tahunan terkini dan kawal risiko modal anda.
+          </div>
+        `);
+      }
+
+      // 2. Target Sell / Partial Take Profit Alerts
+      if (targetSellHits.length > 0) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-200">
+            <strong>Cadangan Partial Take Profit (50%):</strong> Kaunter <strong>${targetSellHits.join(', ')}</strong> telah mencapai sasaran jual! Pertimbangkan untuk jual 50% pegangan bagi mengunci keuntungan dan biarkan baki terus berkembang.
+          </div>
+        `);
+      }
+
+      // 3. Cash Deployment Check
+      if (totalInvested === 0) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+            <strong>Status Modal (100% Tunai):</strong> Anda belum merekodkan sebarang belian. Gunakan strategi <strong>2-Tranche (50% / 50%)</strong> untuk masuk secara berperingkat pada kaunter dalam Zon Beli${inBuyZone.length ? ` seperti <strong>${inBuyZone.join(', ')}</strong>` : ''}.
+          </div>
+        `);
+      } else if (cashLeft < 0) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300">
+            <strong>Amaran Over-Leverage:</strong> Jumlah modal dilabur (${formatRM(totalInvested, 0)}) melebihi Modal Permulaan (${formatRM(appState.capital, 0)}). Pastikan anda tidak menggunakan margin berlebihan.
+          </div>
+        `);
+      } else if (cashPct > 40) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200">
+            <strong>Tunai Simpanan Tinggi (${cashPct.toFixed(0)}%):</strong> Anda masih mempunyai baki tunai <strong>${formatRM(cashLeft, 0)}</strong>. Simpan sebagai peluru untuk <em>Tranche 2</em> apabila pasaran KLCI mengalami pembetulan (pullback).
+          </div>
+        `);
+      } else {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-200">
+            <strong>Agihan Modal Optimum:</strong> Sebanyak <strong>${(100 - cashPct).toFixed(0)}%</strong> modal telah dilaburkan dengan baki tunai <strong>${formatRM(cashLeft, 0)}</strong> sebagai penampan kecemasan.
+          </div>
+        `);
+      }
+
+      // 4. Target 2X Feasibility Check
+      if (projectedTargetTotal >= appState.target) {
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
+            <strong>Unjuran Sasaran Tercapai:</strong> Jika semua 5 kaunter mencapai harga Target Jual, nilai portfolio anda diunjurkan mencecah <strong>${formatRM(projectedTargetTotal, 0)}</strong> (melepasi sasaran ${formatRM(appState.target, 0)}).
+          </div>
+        `);
+      } else {
+        const gap = appState.target - projectedTargetTotal;
+        insights.push(`
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+            <strong>Unjuran Sasaran:</strong> Pada harga sasaran semasa, portfolio diunjur mencecah <strong>${formatRM(projectedTargetTotal, 0)}</strong> (kurang ${formatRM(gap, 0)} daripada sasaran). Anda boleh tambah pegangan semasa fasa <em>pullback</em> Tranche 2 atau <em>reinvest</em> dividen/keuntungan tahun pertama.
+          </div>
+        `);
+      }
+
+      outputEl.innerHTML = insights.join('');
+      if (notify) showToast('Analisis strategi portfolio dikemas kini');
+    }
+
+    // Populate Sample Holdings so user can see immediate P&L action
+    function simulateSampleHoldings() {
+      appState.capital = 50000;
+      appState.target = 100000;
+      appState.years = 2;
+
+      document.getElementById('input-capital').value = 50000;
+      document.getElementById('input-target').value = 100000;
+      document.getElementById('input-years').value = 2;
+
+      const sampleData = {
+        frontkn: { userBuyPrice: 4.18, userLots: 22, currentPrice: 4.68 },
+        vitrox:  { userBuyPrice: 8.95, userLots: 10, currentPrice: 9.85 },
+        mnhldg:  { userBuyPrice: 2.28, userLots: 40, currentPrice: 2.65 },
+        chb:     { userBuyPrice: 1.88, userLots: 38, currentPrice: 2.15 },
+        pekat:   { userBuyPrice: 1.90, userLots: 60, currentPrice: 2.22 }
+      };
+
+      appState.stocks.forEach(s => {
+        if (sampleData[s.id]) {
+          s.userBuyPrice = sampleData[s.id].userBuyPrice;
+          s.userLots = sampleData[s.id].userLots;
+          s.currentPrice = sampleData[s.id].currentPrice;
+        }
+      });
+
+      saveState(false);
+      recalculateAll();
+      renderStockCards();
+      showToast('Simulasi contoh pegangan aktif dimuatkan!');
+    }
+
+    // Reset Modal Handlers
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      
+      document.getElementById('input-capital').value = appState.capital;
+      document.getElementById('input-target').value = appState.target;
+      document.getElementById('input-years').value = appState.years;
+
+      closeResetModal();
+      recalculateAll();
+      renderStockCards();
+      showToast('Semua data telah ditetapkan semula', true);
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('input-capital').value = appState.capital;
+      document.getElementById('input-target').value = appState.target;
+      document.getElementById('input-years').value = appState.years;
+
+      recalculateAll();
+      renderStockCards();
+    });
+  </script>
+</body>
+</html>
